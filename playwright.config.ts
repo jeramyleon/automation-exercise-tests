@@ -29,6 +29,7 @@ export default defineConfig({
     baseURL: 'http://www.automationexercise.com',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    testIdAttribute: 'data-qa',
   },
 
   /* Configure projects for major browsers */
