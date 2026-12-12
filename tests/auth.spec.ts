@@ -1,73 +1,51 @@
 import { test, expect } from '@playwright/test';
+import { HomePage } from '../pages/HomePage';
+import { LoginPage } from '../pages/LoginPage';
+import { SignupPage } from '../pages/SignupPage';
+import { AccountStatusPage } from '../pages/AccountStatusPage';
+import { generateUser, testAddress } from '../utils/testData';
 
-test('TC-01 Register User', async ({ page }) => {
-    const name = 'Test User';
-    const email = `testuser_${Date.now()}@example.com`;
-    const password = 'TestPassword123!';
+test('TC-01 - Register User', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    const homePage = new HomePage(page);
+    const signupPage = new SignupPage(page);
+    const accountStatusPage = new AccountStatusPage(page);
+    const { name, email, password, day, month, year } = generateUser(); 
 
-    await page.goto('/');
+    await homePage.navigate();
     await expect(page).toHaveTitle('Automation Exercise');
 
-    await page.getByRole('link', { name: 'Signup / Login '}).click();
+    await homePage.clickSignupLogin();
 
-    await expect(
-        page.getByRole('heading', { name: 'New User Signup! '})
-    ).toBeVisible();
+    await expect(loginPage.signupHeading).toBeVisible();
 
-    await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
+    await loginPage.signup(name, email);
 
-    await page.locator('[data-qa="signup-email"]').fill(email);
+    await expect(signupPage.accountInformationHeading).toBeVisible();
 
-    await page.getByRole('button', { name: 'Signup', exact: true }).click();
+    await expect(signupPage.nameInput).toHaveValue(name);
+    await expect(signupPage.emailInput).toHaveValue(email);
 
-    await expect(
-        page.getByText('Enter Account Information', { exact: true })
-    ).toBeVisible();
+    await signupPage.fillAccountInformation(
+        password, day, month, year
+    );
 
-    await page.getByRole('radio', {name: 'Mr. '}).check();
+    await signupPage.selectSubscription();
 
-    await expect(page.locator('[data-qa="name"]')).toHaveValue(name);
-    await expect(page.locator('[data-qa="email"]')).toHaveValue(email);
+    await signupPage.fillAddressInformation(testAddress);
 
-    await page.locator('[data-qa="password"]').fill(password);
+    await signupPage.createAccount();
 
-    await page.locator('[data-qa="days"]').selectOption('15');
-    await page.locator('[data-qa="months"]').selectOption('6');
-    await page.locator('[data-qa="years"]').selectOption('1999');
+    await expect(signupPage.accountCreatedHeading).toBeVisible();
 
-    await page.getByLabel('Sign up for our newsletter!').check();
+    await accountStatusPage.clickContinue();
 
-    await page.getByLabel('Receive special offers from our partners!').check();
+    await expect(homePage.getLoggedInUser(name)).toBeVisible();
 
-    await page.getByTestId('first_name').fill('John');
-    await page.getByTestId('last_name').fill('Doe');
-    await page.getByTestId('company').fill('Test Company');
-    await page.getByTestId('address').fill('123 Test Street');
-    await page.getByTestId('address2').fill('Apt 2');
-    await page.getByTestId('country').selectOption('United States');
-    await page.getByTestId('state').fill('New York');
-    await page.getByTestId('city').fill('Brooklyn');
-    await page.getByTestId('zipcode').fill('11201');
-    await page.getByTestId('mobile_number').fill('2025550147');
+    await homePage.deleteAccount();
 
-    await page.getByTestId('create-account').click();
+    await expect(accountStatusPage.accountDeletedHeading).toBeVisible();
 
-    await expect(
-        page.getByTestId('account-created')
-    ).toBeVisible();
-
-    await page.getByTestId('continue-button').click();
-
-    await expect(
-        page.getByText(`Logged in as ${name}`, { exact: true })
-    ).toBeVisible();
-
-    await page.getByRole('link', { name: 'Delete Account' }).click();
-
-    await expect(
-        page.getByTestId('account-deleted')
-    ).toBeVisible();
-
-    await page.getByTestId('continue-button').click();
-})
+    await accountStatusPage.clickContinue();
+});
 
