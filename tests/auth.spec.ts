@@ -4,6 +4,7 @@ import { LoginPage } from '../pages/LoginPage';
 import { SignupPage } from '../pages/SignupPage';
 import { AccountStatusPage } from '../pages/AccountStatusPage';
 import { generateUser, testAddress } from '../utils/testData';
+import { registerUser } from '../utils/accountHelper';
 
 test('TC-01 - Register User', async ({ page }) => {
     const loginPage = new LoginPage(page);
@@ -49,3 +50,27 @@ test('TC-01 - Register User', async ({ page }) => {
     await accountStatusPage.clickContinue();
 });
 
+test('TC02 - Login User with correct email and password', async ({ page }) => {
+    const homePage = new HomePage(page);
+    const loginPage = new LoginPage(page);
+    const accountStatusPage = new AccountStatusPage(page);
+
+    // Setup
+    const user = await registerUser(page);
+    await homePage.logout();
+
+    // Test 
+    await homePage.navigate();
+    await expect(page).toHaveTitle('Automation Exercise');
+
+    await homePage.clickSignupLogin();
+    await expect(loginPage.loginHeading).toBeVisible();
+
+    await loginPage.login(user.email, user.password);
+
+    await expect(homePage.getLoggedInUser(user.name)).toBeVisible();
+    
+    // Account deletion
+    await homePage.deleteAccount();
+    await expect(accountStatusPage.accountDeletedHeading).toBeVisible();
+});

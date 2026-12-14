@@ -4,6 +4,7 @@ export class HomePage {
     readonly page: Page;
     readonly signupLoginLink: Locator;
     readonly deleteAccountLink: Locator;
+    readonly logoutLink: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -14,6 +15,10 @@ export class HomePage {
 
         this.deleteAccountLink = page.getByRole('link', {
             name: 'Delete Account'
+        })
+
+        this.logoutLink = page.getByRole('link', {
+            name: 'Logout',
         })
     }
 
@@ -33,5 +38,9 @@ export class HomePage {
 
     async deleteAccount() {
         await this.deleteAccountLink.click();
+    }
+
+    async logout() {
+        await this.logoutLink.click();
     }
 }
