@@ -74,3 +74,22 @@ test('TC02 - Login User with correct email and password', async ({ page }) => {
     await homePage.deleteAccount();
     await expect(accountStatusPage.accountDeletedHeading).toBeVisible();
 });
+
+test('TC03 - Login User with incorrect email and password', async ({ page }) => {
+    const homePage = new HomePage(page);
+    const loginPage = new LoginPage(page);
+    const { email } = generateUser();
+
+    await homePage.navigate();
+    await expect(page).toHaveTitle('Automation Exercise');
+
+    await homePage.clickSignupLogin();
+
+    await expect(loginPage.loginHeading).toBeVisible();
+
+    await loginPage.login(email, 'WrongPasswordd123!');
+
+    await expect(loginPage.loginErrorMessage).toBeVisible();
+})
+
+

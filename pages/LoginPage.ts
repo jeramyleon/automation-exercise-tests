@@ -10,6 +10,7 @@ export class LoginPage {
     readonly loginEmailInput: Locator;
     readonly loginPasswordInput: Locator;
     readonly loginButton: Locator;
+    readonly loginErrorMessage: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -42,6 +43,11 @@ export class LoginPage {
             name: 'Login',
             exact: true 
         })
+
+        this.loginErrorMessage = page.getByText(
+            'Your email or password is incorrect!',
+            { exact: true }
+        );
     }
 
     async signup(name: string, email: string) {
