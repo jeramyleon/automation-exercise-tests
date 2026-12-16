@@ -92,4 +92,35 @@ test('TC03 - Login User with incorrect email and password', async ({ page }) => 
     await expect(loginPage.loginErrorMessage).toBeVisible();
 })
 
+test('TC04 - Logout User', async ({ page }) => {
+    const homePage = new HomePage(page);
+    const loginPage = new LoginPage(page);
+    const accountStatusPage = new AccountStatusPage(page);
+
+    // Setup
+    const user = await registerUser(page);
+    await homePage.logout();
+
+    // Test
+    await homePage.navigate();
+    await expect(page).toHaveTitle('Automation Exercise');
+
+    await homePage.clickSignupLogin();
+    await expect(loginPage.loginHeading).toBeVisible();
+
+    await loginPage.login(user.email, user.password);
+
+    await expect(homePage.getLoggedInUser(user.name)).toBeVisible();
+
+    await homePage.logout();
+
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(loginPage.loginHeading).toBeVisible();
+
+    // Cleanup
+    await loginPage.login(user.email, user.password);
+    await homePage.deleteAccount();
+
+    await expect(accountStatusPage.accountDeletedHeading).toBeVisible();
+})
 
