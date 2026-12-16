@@ -11,6 +11,7 @@ export class LoginPage {
     readonly loginPasswordInput: Locator;
     readonly loginButton: Locator;
     readonly loginErrorMessage: Locator;
+    readonly signupErrorMessage: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -48,6 +49,11 @@ export class LoginPage {
             'Your email or password is incorrect!',
             { exact: true }
         );
+
+        this.signupErrorMessage = page.getByText(
+            'Email Address already exist!',
+            { exact: true }
+        )
     }
 
     async signup(name: string, email: string) {
@@ -62,3 +68,4 @@ export class LoginPage {
         await this.loginButton.click();
     }
 }
+

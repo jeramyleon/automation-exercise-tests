@@ -124,3 +124,30 @@ test('TC04 - Logout User', async ({ page }) => {
     await expect(accountStatusPage.accountDeletedHeading).toBeVisible();
 })
 
+test('TC05 - Register User with existing email', async ({ page }) => {
+    const homePage = new HomePage(page);
+    const loginPage = new LoginPage(page);
+    const accountStatusPage = new AccountStatusPage(page);
+
+    // Setup 
+    const user = await registerUser(page);
+    await homePage.logout();
+
+    // Test 
+    await homePage.navigate();
+    await expect(page).toHaveTitle('Automation Exercise');
+
+    await homePage.clickSignupLogin();
+
+    await expect(loginPage.signupHeading).toBeVisible();
+
+    await loginPage.signup(user.name, user.email);
+    
+    await expect(loginPage.signupErrorMessage).toBeVisible();
+
+    // Cleanup 
+    await loginPage.login(user.email, user.password);
+    await homePage.deleteAccount();
+
+    await expect(accountStatusPage.accountDeletedHeading).toBeVisible();
+});
