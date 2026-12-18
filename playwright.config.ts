@@ -26,7 +26,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: 'http://www.automationexercise.com',
+    baseURL: 'https://www.automationexercise.com',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     testIdAttribute: 'data-qa',
