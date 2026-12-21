@@ -6,7 +6,7 @@ import { AccountStatusPage } from '../pages/AccountStatusPage';
 import { generateUser, testAddress } from '../utils/testData';
 import { registerUser } from '../utils/accountHelper';
 
-test('TC-01 - Register User', async ({ page }) => {
+test('TC01 - Register User', async ({ page }) => {
     const loginPage = new LoginPage(page);
     const homePage = new HomePage(page);
     const signupPage = new SignupPage(page);

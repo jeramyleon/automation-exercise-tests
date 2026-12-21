@@ -6,6 +6,7 @@ export class HomePage {
     readonly deleteAccountLink: Locator;
     readonly logoutLink: Locator;
     readonly contactUsLink: Locator;
+    readonly testCasesLink: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -25,10 +26,17 @@ export class HomePage {
         this.contactUsLink = page.getByRole('link', {
             name: 'Contact us'
         });
+
+        this.testCasesLink = page.getByRole('link', {
+            name: 'Test Cases',
+            exact: true 
+        });
     }
 
     async navigate() {
-        await this.page.goto('/');
+        await this.page.goto('/', {
+            waitUntil: 'domcontentloaded'
+        });
     }
 
     async clickSignupLogin() {
@@ -51,5 +59,9 @@ export class HomePage {
 
     async clickContactUs() {
         await this.contactUsLink.click();
+    }
+
+    async clickTestCases() {
+        await this.testCasesLink.click();
     }
 }
