@@ -7,6 +7,7 @@ export class HomePage {
     readonly logoutLink: Locator;
     readonly contactUsLink: Locator;
     readonly testCasesLink: Locator;
+    readonly productsLink: Locator; 
 
     constructor(page: Page) {
         this.page = page;
@@ -30,6 +31,10 @@ export class HomePage {
         this.testCasesLink = page.getByRole('link', {
             name: 'Test Cases',
             exact: true 
+        });
+
+        this.productsLink = page.getByRole('link', {
+            name: 'Products',
         });
     }
 
@@ -63,5 +68,9 @@ export class HomePage {
 
     async clickTestCases() {
         await this.testCasesLink.click();
+    }
+
+    async clickProducts() {
+        await this.productsLink.click();
     }
 }
