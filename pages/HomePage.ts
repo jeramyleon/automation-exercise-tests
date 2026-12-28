@@ -8,6 +8,7 @@ export class HomePage {
     readonly contactUsLink: Locator;
     readonly testCasesLink: Locator;
     readonly productsLink: Locator; 
+    readonly cartLink: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -36,6 +37,8 @@ export class HomePage {
         this.productsLink = page.getByRole('link', {
             name: 'Products',
         });
+
+        this.cartLink = page.locator('header a[href="/view_cart"]');
     }
 
     async navigate() {
@@ -72,5 +75,9 @@ export class HomePage {
 
     async clickProducts() {
         await this.productsLink.click();
+    }
+
+    async clickCart() {
+        await this.cartLink.click();
     }
 }
