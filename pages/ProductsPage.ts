@@ -9,6 +9,10 @@ export class ProductsPage {
     readonly searchButton: Locator;
     readonly searchedProductsHeading: Locator;
     readonly productNames: Locator;
+    readonly productCards: Locator;
+    readonly cartModal: Locator;
+    readonly continueShoppingButton: Locator;
+    readonly viewCartLink: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -34,6 +38,20 @@ export class ProductsPage {
         });
 
         this.productNames = this.productsList.locator('.productinfo p');
+
+        this.productCards = this.productsList.locator(
+            '.product-image-wrapper'
+        );
+
+        this.cartModal = page.locator('#cartModal');
+
+        this.continueShoppingButton = this.cartModal.getByRole('button', {
+            name: 'Continue Shopping'
+        });
+
+        this.viewCartLink = this.cartModal.getByRole('link', {
+            name: 'View Cart'
+        });
     }
 
     async clickFirstProduct() {
@@ -43,5 +61,40 @@ export class ProductsPage {
     async searchProduct(productName: string) {
         await this.searchInput.fill(productName);
         await this.searchButton.click();
+    }
+
+    getProductCard(index: number): Locator {
+        return this.productCards.nth(index);
+    }
+
+    async getProductName(index: number): Promise<string> {
+        return (await this.getProductCard(index)
+        .locator('.productinfo p')
+        .innerText()).trim();
+    }
+
+    async getProductPrice(index: number): Promise<string> {
+        return (await this.getProductCard(index)
+        .locator('.productinfo h2')
+        .innerText()).trim();
+    }
+
+    async addProductToCart(index: number) {
+        const product = this.getProductCard(index);
+
+        await product.hover();
+
+        await product
+            .locator('.product-overlay .add-to-cart')
+            .click();
+    }
+
+    async continueShopping() {
+        await this.continueShoppingButton.click();
+        await this.cartModal.waitFor({ state: 'hidden' });
+    }
+
+    async viewCart() {
+        await this.viewCartLink.click();
     }
 }

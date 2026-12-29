@@ -2,6 +2,8 @@ import { test, expect } from '../fixtures/test';
 import { HomePage } from '../pages/HomePage';
 import { ProductsPage } from '../pages/ProductsPage';
 import { ProductDetailsPage } from '../pages/ProductDetailsPage';
+import { CartPage } from '../pages/CartPage';
+import { parsePrice } from '../utils/priceHelper'; 
 
 test('TC08 - Verify All Products and Product Detail Page', async ({ page }) => {
     const homePage = new HomePage(page);
@@ -65,3 +67,75 @@ test('TC09 - Search Product', async ({ page }) => {
         productsPage.productNames.filter({ hasText: /^Blue Top$/ })
     ).toBeVisible();
 });
+
+test('TC12 - Add Products in Cart', async ({ page }) => {
+    const homePage = new HomePage(page);
+    const productsPage = new ProductsPage(page);
+    const cartPage = new CartPage(page);
+
+    await homePage.navigate();
+
+    await expect(page).toHaveTitle('Automation Exercise');
+
+    await homePage.clickProducts();
+
+    await expect(productsPage.allProductsHeading).toBeVisible();
+
+    const firstProductName = await productsPage.getProductName(0);
+    const firstProductPrice = await productsPage.getProductPrice(0);
+
+    const secondProductName = await productsPage.getProductName(1);
+    const secondProductPrice = await productsPage.getProductPrice(1);
+
+    await productsPage.addProductToCart(0);
+
+    await expect(productsPage.cartModal).toBeVisible();
+
+    await productsPage.continueShopping();
+
+    await productsPage.addProductToCart(1);
+
+    await expect(productsPage.cartModal).toBeVisible();
+
+    await productsPage.viewCart();
+
+    await expect(page).toHaveURL('/view_cart');
+
+    await expect(cartPage.cartTable).toBeVisible();
+    await expect(cartPage.cartRows).toHaveCount(2);
+
+    const products = [
+        {
+            name: firstProductName,
+            price: firstProductPrice
+        },
+        {
+            name: secondProductName,
+            price: secondProductPrice
+        }
+    ];
+
+    for (const product of products) {
+        await expect(
+            cartPage.getProductRow(product.name)
+        ).toBeVisible();
+
+        await expect(
+            cartPage.getProductPrice(product.name)
+        ).toHaveText(product.price);
+
+        await expect(
+            cartPage.getProductQuantity(product.name)
+        ).toHaveText('1');
+
+        const quantity = Number(
+            await cartPage.getProductQuantity(product.name).innerText()
+        );
+
+        const total = parsePrice(
+            await cartPage.getProductTotal(product.name).innerText()
+        );
+
+        expect(total).toBe(parsePrice(product.price) * quantity);
+    }
+})
